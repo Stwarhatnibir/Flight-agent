@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Booking Assistant</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 10px;
+      }
+
+      .container {
+        max-width: 100%;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        height: 95vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 1.5em;
+        margin-bottom: 5px;
+      }
+
+      .header p {
+        font-size: 0.9em;
+        opacity: 0.9;
+      }
+
+      .chat-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 15px;
+        background: #f8f9fa;
+      }
+
+      .message {
+        margin-bottom: 15px;
+        display: flex;
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      .user-message {
+        justify-content: flex-end;
+      }
+
+      .message-bubble {
+        max-width: 85%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 14px;
+        line-height: 1.4;
+        word-wrap: break-word;
+      }
+
+      .user-bubble {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 5px;
+      }
+
+      .agent-bubble {
+        background: white;
+        color: #333;
+        border: 1px solid #e1e5e9;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .input-area {
+        padding: 15px;
+        background: white;
+        border-top: 1px solid #e1e5e9;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      #message-input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 2px solid #e1e5e9;
+        border-radius: 25px;
+        font-size: 14px;
+        outline: none;
+        resize: none;
+        min-height: 44px;
+        max-height: 100px;
+      }
+
+      #message-input:focus {
+        border-color: #4facfe;
+      }
+
+      #send-button {
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 0.2s;
+        min-width: 60px;
+      }
+
+      #send-button:hover {
+        transform: translateY(-2px);
+      }
+
+      #send-button:active {
+        transform: translateY(0);
+      }
+
+      .typing {
+        display: none;
+        color: #666;
+        font-style: italic;
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+
+      .examples {
+        padding: 12px;
+        background: #f1f3f4;
+        border-top: 1px solid #e1e5e9;
+      }
+
+      .examples h3 {
+        margin-bottom: 8px;
+        color: #333;
+        font-size: 14px;
+      }
+
+      .example-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .example-btn {
+        padding: 6px 10px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 15px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .example-btn:hover {
+        background: #4facfe;
+        color: white;
+      }
+
+      .status-indicator {
+        font-size: 11px;
+        color: #666;
+        padding: 4px 8px;
+        background: #f0f0f0;
+        border-radius: 10px;
+        margin-top: 5px;
+        display: inline-block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Mobile optimizations */
+      @media (max-width: 768px) {
+        .container {
+          height: 100vh;
+          border-radius: 0;
+        }
+
+        .header {
+          padding: 15px;
+        }
+
+        .header h1 {
+          font-size: 1.3em;
+        }
+
+        .message-bubble {
+          max-width: 90%;
+        }
+
+        .input-area {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Flight Booking Assistant</h1>
+        <p>Chat to search and book flights naturally</p>
+      </div>
+
+      <div class="chat-container" id="chat-container">
+        <div class="message">
+          <div class="message-bubble agent-bubble">
+            Hello! I'm your flight booking assistant. I'll guide you step by
+            step to find and book flights. 🛫
+            <br /><br />
+            Just tell me what you need like:
+            <br />• "I want to fly to Paris" <br />• "Book a flight from Mumbai
+            to Delhi" <br />• "Check my booking status" <br /><br />
+            How can I help you today?
+          </div>
+        </div>
+      </div>
+
+      <div class="typing" id="typing">Assistant is typing...</div>
+
+      <div class="input-area">
+        <textarea
+          id="message-input"
+          placeholder="Type your message here..."
+          rows="1"
+          onkeypress="handleKeyPress(event)"
+        ></textarea>
+        <button id="send-button" onclick="sendMessage()">
+          <span>Send</span>
+        </button>
+      </div>
+
+      <div class="examples">
+        <h3>Quick examples:</h3>
+        <div class="example-buttons">
+          <button
+            class="example-btn"
+            onclick="setExample('I want to book a flight to Dubai')"
+          >
+            Book to Dubai
+          </button>
+          <button
+            class="example-btn"
+            onclick="setExample('Flights from Mumbai to Delhi')"
+          >
+            Mumbai-Delhi
+          </button>
+          <button
+            class="example-btn"
+            onclick="setExample('Book FL001 for John - john@email.com')"
+          >
+            Book Flight
+          </button>
+          <button
+            class="example-btn"
+            onclick="setExample('Tell me about Paris')"
+          >
+            Paris Info
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const chatContainer = document.getElementById("chat-container");
+      const messageInput = document.getElementById("message-input");
+      const typingIndicator = document.getElementById("typing");
+      const sendButton = document.getElementById("send-button");
+
+      // Auto-resize textarea
+      messageInput.addEventListener("input", function () {
+        this.style.height = "auto";
+        this.style.height = this.scrollHeight + "px";
+      });
+
+      function addMessage(sender, text) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${sender}-message`;
+
+        const bubble = document.createElement("div");
+        bubble.className = `message-bubble ${sender}-bubble`;
+
+        // Convert markdown-style formatting and line breaks
+        let formattedText = text
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br>")
+          .replace(/•/g, "•");
+
+        bubble.innerHTML = formattedText;
+        messageDiv.appendChild(bubble);
+        chatContainer.appendChild(messageDiv);
+
+        // Scroll to bottom
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+
+      async function sendMessage() {
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        // Add user message
+        addMessage("user", message);
+        messageInput.value = "";
+        messageInput.style.height = "auto";
+
+        // Disable input while processing
+        messageInput.disabled = true;
+        sendButton.disabled = true;
+
+        // Show typing indicator
+        typingIndicator.style.display = "block";
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        try {
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ message: message }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || `Server error: ${response.status}`);
+          }
+
+          if (data.response) {
+            addMessage("agent", data.response);
+          } else {
+            addMessage("agent", "Error: No response from server");
+          }
+        } catch (error) {
+          console.error("Chat error:", error);
+          addMessage(
+            "agent",
+            `❌ Connection error. Please make sure the server is running on port 8000.`
+          );
+        }
+
+        // Hide typing indicator and re-enable input
+        typingIndicator.style.display = "none";
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+        messageInput.focus();
+      }
+
+      function handleKeyPress(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendMessage();
+        }
+      }
+
+      function setExample(text) {
+        messageInput.value = text;
+        messageInput.focus();
+        messageInput.style.height = "auto";
+        messageInput.style.height = messageInput.scrollHeight + "px";
+      }
+
+      // Focus on input when page loads
+      messageInput.focus();
+
+      // Add some sample conversation after load
+      setTimeout(() => {
+        addMessage(
+          "agent",
+          '💡 <strong>Tip:</strong> You can talk naturally! Try saying "I want to fly to London" and I\'ll ask for the missing details.'
+        );
+      }, 1000);
+    </script>
+  </body>
+</html>
